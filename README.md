@@ -11,7 +11,7 @@ Eine Untergrenze ist die einfachste Art, über ein Optimum etwas zu wissen, ohne
 
 ## Modell
 
-Eine Bucht aus *s* Stapeln mit Höchsthöhe *H* = Lagen + Platz (Platz 1 bis 4, Standard 2); anfangs steht auf jedem Stapel dieselbe Zahl von Containern. Die Abrufnummern 1 bis *N* sind zufällig verteilt, 1 wird zuerst abgerufen. Ein Hub setzt den obersten Container eines Stapels auf einen anderen Stapel mit Platz; **restricted**: Es werden nur Container über dem gesuchten bewegt. Ein Container ist **blockierend**, wenn im selben Stapel unter ihm ein Container mit kleinerer Nummer liegt. **Untergrenze** = Zahl der blockierenden Container. Formal und mit den Beweisen im Expander „📐 Mathematische Formulierung“.
+Eine Bucht aus *s* Stapeln mit Höchsthöhe *H* = Lagen + Platz (Platz 1 bis 4, Standard 2); anfangs steht auf jedem Stapel dieselbe Zahl von Containern. Die Abrufnummern 1 bis *N* sind zufällig verteilt, 1 wird zuerst abgerufen. Ein Hub setzt den obersten Container eines Stapels auf einen anderen Stapel mit Platz; **restricted**: Es werden nur Container über dem gesuchten bewegt. Ein Container ist **blockierend**, wenn im selben Stapel unter ihm ein Container mit kleinerer Nummer liegt. **Untergrenze** (englisch Lower Bound) = Zahl der blockierenden Container. Formal und mit den Beweisen im Expander „📐 Mathematische Formulierung“.
 
 **Satz 1 (Gültigkeit):** Jede Hubfolge hat mindestens so viele Hübe, wie es blockierende Container gibt. **Satz 2:** Ein anfangs nicht blockierender Container wird nie bewegt. **Folgerung:** Hübe = Untergrenze + Mehrfachhübe; die Lücke zum Optimum ist die Zahl der Mehrfachhübe der optimalen Folge.
 
