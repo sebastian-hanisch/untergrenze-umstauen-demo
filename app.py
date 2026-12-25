@@ -36,6 +36,7 @@ from uum_evaluation import (
     verdict_validity,
 )
 from uum_layout import dunkles_design, kopf_css
+from uum_scenario import min_extra
 from uum_presets import (
     bounds,
     init_session_state_defaults,
@@ -120,7 +121,12 @@ with st.sidebar:
 
 sync_query_params({"stacks_slider": int(stacks), "layers_slider": int(layers), "extra_slider": int(extra), "seed_input": int(seed)})
 
-settings = Settings(int(stacks), int(layers), int(extra), int(seed))
+platz = max(int(extra), min_extra(int(stacks), int(layers)))
+if platz != int(extra):                                  # nur 3 Stapel, 4 Lagen, Platz 1
+    st.warning(f"Bei {stacks} Stapeln und {layers} Lagen reicht Platz {extra} nicht: In 27 der 100 festen Buchten gibt es keine Hubfolge, die die Bucht leert, "
+               f"weil die Container über dem gesuchten nicht mehr auf die anderen Stapel passen. Gerechnet wird mit Platz {platz}.")
+
+settings = Settings(int(stacks), int(layers), platz, int(seed))
 a = _analysis(settings)
 
 # --- Ergebnis ------------------------------------------------------------------------------------------------------------------------------
@@ -252,7 +258,7 @@ with st.expander("📐 Mathematische Formulierung"):
 
 **Blockierend:** Ein Container $c$ ist *blockierend*, wenn im selben Stapel unter ihm ein Container mit Nummer kleiner als $c$ liegt. Sei $B$ die Menge der anfangs blockierenden Container und $L = \lvert B \rvert$ die Untergrenze.
 
-**Satz 1 (Gültigkeit).** Jede Hubfolge, die die Bucht leert, hat mindestens $L$ Hübe. *Beweis:* Der kleinere Container unter einem blockierenden $c$ muss vor $c$ abgerufen werden. Er ist nur erreichbar, wenn $c$ nicht mehr über ihm liegt, und $c$ kann nur durch einen Hub weg, bevor es ihn ersetzt. Jeder Blocker braucht also mindestens einen eigenen Hub.
+**Satz 1 (Gültigkeit).** Jede Hubfolge, die die Bucht leert, hat mindestens $L$ Hübe. *Beweis:* Unter einem blockierenden $c$ liegt ein Container $d$ mit kleinerer Nummer, der vor $c$ abgerufen werden muss. Solange $c$ über $d$ liegt, ist $d$ nicht erreichbar, und $c$ ist dann noch nicht an der Reihe. Also muss $c$ vorher mit einem Hub auf einen anderen Stapel gesetzt werden. Jeder Hub bewegt genau einen Container, daher braucht jeder Blocker mindestens einen eigenen Hub.
 
 **Satz 2 (nur Blocker werden bewegt).** Ein anfangs nicht blockierender Container wird nie bewegt. *Beweis:* Unter einem nicht blockierenden $c$ liegen nur größere Nummern. Neue Container kommen nur oben auf Stapel, also ändert sich nichts unter $c$; $c$ bleibt nicht blockierend. Würde $c$ bewegt, läge es über der nächsten abzurufenden Nummer, die kleiner als $c$ wäre und unter $c$ läge, also wäre $c$ blockierend.
 
@@ -260,7 +266,7 @@ with st.expander("📐 Mathematische Formulierung"):
 
 **Beweisquote.** Ist eine Regel genau so lang wie die Untergrenze, ist sie wegen Satz 1 optimal, ohne dass gesucht werden muss. Dass die engste Passung die Untergrenze immer trifft, wenn das Optimum sie trifft, ist ein **Messbefund**, kein Satz.
 
-**Literatur.** Das Problem heißt in der Literatur Block Relocation Problem (auch Container Relocation Problem). Eine Klassifikation verwandter Stapelprobleme geben Lehnfeld und Knust, European Journal of Operational Research 239(2), 2014, S. 297–312 (Fundstelle geprüft, Volltext nicht gelesen). Die Zählung der blockierenden Container als Untergrenze und die Zerlegung in Mehrfachhübe sind hier selbst hergeleitet; ob sie unter einem Namen in der Literatur stehen, wurde nicht geprüft.
+**Literatur.** Das Problem heißt in der Literatur Block Relocation Problem oder Container Relocation Problem (Galle, Borjian Boroujeni, Manshadi, Barnhart, Jaillet, *The Stochastic Container Relocation Problem*, arXiv:1703.04769). Die Untergrenze „Zahl der blockierenden Container“ (dort *blocking lower bound*, Abschnitt 2.2.1) schreiben sie Kim und Hong (2006) zu. Für Übersichten zu verwandten Stapelproblemen nennen sie unter anderem Lehnfeld und Knust, European Journal of Operational Research 239(2), 2014, S. 297–312.
         """
     )
 

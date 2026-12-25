@@ -260,5 +260,5 @@ def verdict_single(d: dict) -> tuple[str, str]:
     if d["optimum"] == d["lower"]:
         return "info", f"An dieser Bucht trifft die Untergrenze ({d['lower']}) das Optimum; sie ist kein Beispiel für eine Lücke."
     return "warning", (f"Es blockiert nur ein Container, die Untergrenze ist {d['lower']}, und das Optimum ist {d['optimum']}. "
-                       f"Die kleinsten Nummern der drei Stapel sind {', '.join(str(m) for m in d['mins'])}: Auf jedem anderen Stapel liegt unten etwas Früheres als der Blocker, "
+                       f"Die kleinsten Nummern der drei Stapel sind {', '.join(str(m) for m in d['mins'])}: Auf jedem anderen Stapel liegt etwas Früheres als der Blocker, "
                        f"er blockiert also überall wieder. Hubfolgen mit einem Hub, die die Bucht leeren: {d['one_hub_solutions']}.")

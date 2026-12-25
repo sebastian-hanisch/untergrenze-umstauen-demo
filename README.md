@@ -1,7 +1,6 @@
 # Untergrenze: blockierende Container zählen – Streamlit-Demo
 
-<!-- TODO nach dem Deploy: direkt hierher den Live-Link setzen (Leerzeile davor und danach):
-**[→ Demo live ausprobieren](https://sebastianhanisch-untergrenze-umstauen-demo.streamlit.app/)** -->
+**[→ Demo live ausprobieren](https://sebastianhanisch-untergrenze-umstauen-demo.streamlit.app/)**
 
 Zweites Stück der Konzepte-Reihe **„Umstauen: Untergrenze und Suche“** für die Website „Sebastian Hanisch – Operations Research und Machine Learning“. [Stück 1](https://sebastianhanisch-umstauen-regeln-demo.streamlit.app/) vergleicht drei Regeln für den Zielstapel mit dem bewiesenen Optimum und zeigt die Untergrenze nur als Zahl. Dieses Stück erklärt und vermisst sie: Jeder Container, der über einem früher abzurufenden liegt, muss mindestens einmal bewegt werden. Das ist eine billige, immer gültige Untergrenze für die Hubzahl, und trifft eine Regel sie, ist die Regel ohne Suche bewiesen optimal. Die Demo zeigt, **warum sie gilt**, **wie oft sie das Optimum trifft**, **woraus die Lücke besteht** und **wie die Lücke mit Lagen und Füllgrad wächst**.
 
@@ -12,6 +11,8 @@ Eine Untergrenze ist die einfachste Art, über ein Optimum etwas zu wissen, ohne
 ## Modell
 
 Eine Bucht aus *s* Stapeln mit Höchsthöhe *H* = Lagen + Platz (Platz 1 bis 4, Standard 2); anfangs steht auf jedem Stapel dieselbe Zahl von Containern. Die Abrufnummern 1 bis *N* sind zufällig verteilt, 1 wird zuerst abgerufen. Ein Hub setzt den obersten Container eines Stapels auf einen anderen Stapel mit Platz; **restricted**: Es werden nur Container über dem gesuchten bewegt. Ein Container ist **blockierend**, wenn im selben Stapel unter ihm ein Container mit kleinerer Nummer liegt. **Untergrenze** (englisch Lower Bound) = Zahl der blockierenden Container. Formal und mit den Beweisen im Expander „📐 Mathematische Formulierung“.
+
+**Lösbarkeit:** Im restricted Modell lässt sich eine Bucht sicher leeren, wenn die Zahl der Container höchstens *s* · *H* − (*H* − 1) ist (Annahme A1 bei Galle u. a., siehe Literatur), bei vollen Buchten also (*s* − 1) · Platz ≥ Lagen − 1. Unter den Reglerwerten verletzt das nur die Einstellung 3 Stapel, 4 Lagen, Platz 1: In 27 der 100 festen Buchten gibt es dort keine zulässige Hubfolge. Die App rechnet in diesem Fall mit Platz 2 und sagt das.
 
 **Satz 1 (Gültigkeit):** Jede Hubfolge hat mindestens so viele Hübe, wie es blockierende Container gibt. **Satz 2:** Ein anfangs nicht blockierender Container wird nie bewegt. **Folgerung:** Hübe = Untergrenze + Mehrfachhübe; die Lücke zum Optimum ist die Zahl der Mehrfachhübe der optimalen Folge.
 
@@ -44,12 +45,12 @@ Alle Zahlen sind Messungen an den festen Buchten 0 bis 99 je Einstellung (Python
 | Frage | Befund |
 |---|---|
 | **Gilt die Untergrenze immer?** | In allen 900 Buchten der neun Einstellungen liegt sie nicht über dem Optimum. In den optimalen Folgen und in den Folgen der engsten Passung wird nie ein anfangs nicht blockierender Container bewegt (Satz 2). Die Tests prüfen das zusätzlich an allen optimalen Folgen aller 120 Buchten mit 3 Stapeln × 2 Lagen. |
-| **Woraus besteht die Lücke?** | Aus Mehrfachhüben (Folgerung). In der optimalen Folge kommen auf einen blockierenden Container im Mittel über die Buchten (Verhältnis Hübe zu Blockern je Bucht, gemittelt) 1,42 (3 × 3), 1,32 (4 × 3), 1,59 (3 × 4), 1,42 (4 × 4) und 1,32 Hübe (5 × 4); rund 41, 30, 51, 40 und 31 % der Blocker werden mehr als einmal bewegt (Mittel der Anteile je Bucht; die Zahlen gehören zu der gewählten von mehreren optimalen Folgen, bei anderer Wahl liegen sie bis zu 1,4 Punkte darunter); ein einzelner Container wird höchstens 3-mal bewegt (bei 3 × 4: 4-mal). |
+| **Woraus besteht die Lücke?** | Aus Mehrfachhüben (Folgerung). In der optimalen Folge kommen auf einen blockierenden Container im Mittel über die Buchten (Verhältnis Hübe zu Blockern je Bucht, gemittelt) 1,42 (3 × 3), 1,32 (4 × 3), 1,59 (3 × 4), 1,42 (4 × 4) und 1,32 Hübe (5 × 4); rund 41, 30, 51, 40 und 31 % der Blocker werden mehr als einmal bewegt (Mittel der Anteile je Bucht). Diese Anteile gehören zu der gewählten von mehreren optimalen Folgen; wählt man je Bucht die optimale Folge mit den wenigsten oder den meisten solchen Blockern, liegt das Mittel zwischen 39,6 und 40,9 (3 × 3), 29,1 und 30,6 (4 × 3), 48,8 und 52,1 (3 × 4), 38,0 und 40,7 (4 × 4) sowie 29,8 und 31,4 % (5 × 4). Ein einzelner Container wird in allen optimalen Folgen höchstens 3-mal bewegt (bei 3 × 4: 4-mal). |
 | **Wie hängt es von den Lagen ab?** | Bei 4 Stapeln trifft die Untergrenze das Optimum bei 2, 3 und 4 Lagen in 70, 20 und 4 von 100 Buchten; die mittlere Lücke wächst von 0,30 über 1,28 auf 3,00 Hübe. Bei 3 und 5 Stapeln fällt die Zahl ebenfalls mit den Lagen. |
 | **Wie hängt es vom Platz ab?** (4 Stapel, Platz 1 / 2 / 3 / 4) | 3 Lagen: Optimum 5,86 / 5,81 / 5,81 / 5,81, Lücke 1,33 / 1,28 / 1,28 / 1,28. 4 Lagen: Optimum 10,89 / 10,44 / 10,39 / 10,39, Lücke 3,45 / 3,00 / 2,95 / 2,95; engste Passung optimal in 47 / 52 / 53 / 53 von 100. Nur der knappste Platz (1) verändert das Bild, ab Platz 2 praktisch nichts. |
 | **Wie hängt es vom Füllgrad ab?** (Zufallsbuchten, 4 Stapel) | Höchsthöhe 5, 6 / 9 / 12 / 15 Container (30, 45, 60, 75 %): Lücke 0,05 / 0,50 / 1,29 / 2,74, Untergrenze = Optimum in 95 / 61 / 25 / 4 von 100. Höchsthöhe 6, 6 / 9 / 12 / 15 / 18 Container (25, 38, 50, 62, 75 %): Lücke 0,05 / 0,51 / 1,28 / 2,61 / 4,55, Untergrenze = Optimum in 95 / 60 / 29 / 9 / 2. Alle Buchten bewiesen. |
 | **Trifft die Regel immer, wenn die Untergrenze trifft?** (Messbefund, kein Satz) | In den vollen Buchten: ja, ohne Ausnahme (in der Demo 900 Buchten der neun Einstellungen; in den Tests alle 120 Buchten 3 × 2 und 300 Buchten 3 × 3; der große Lauf vor dem Bau mit 14 300 Buchten steht im Planungsordner der Reihe). In den **Zufallsbuchten gibt es eine Ausnahme** (Höchsthöhe 5, 12 Container) unter 900 Buchten. |
-| **Der einzelne Blocker** | 3 Stapel × 2 Lagen mit den Stapeln (1, 4), (5, 2), (6, 3) von unten nach oben: Untergrenze 1, Optimum 2, keine Hubfolge mit einem Hub leert die Bucht (die Tests zählen alle Folgen). Die kleinsten Nummern der drei Stapel sind 1, 2 und 3: Auf jedem anderen Stapel liegt unten etwas Früheres als der Blocker 4. |
+| **Der einzelne Blocker** | 3 Stapel × 2 Lagen mit den Stapeln (1, 4), (5, 2), (6, 3) von unten nach oben: Untergrenze 1, Optimum 2, keine Hubfolge mit einem Hub leert die Bucht (die Tests zählen alle Folgen). Die kleinsten Nummern der drei Stapel sind 1, 2 und 3: Auf jedem anderen Stapel liegt etwas Früheres als der Blocker 4 (die 2 bzw. die 3). |
 | **Alle Buchten 3 × 2** | Von 120 Buchten (bis auf Vertauschen der Stapel): (Untergrenze, Optimum) = (0, 0) 15, (1, 1) 30, (1, 2) 15, (2, 2) 24, (2, 3) 20, (2, 4) 1, (3, 3) 7, (3, 4) 8; Untergrenze = Optimum in 76, Lücke 1 in 43, Lücke 2 in einer. |
 
 **Presets** (Eigenschaften in `tests/test_presets.py`): „Alltag“ (4 × 3, Bucht 11: Untergrenze 4, Optimum 5), „Die Untergrenze trifft“ (4 × 3, Bucht 2: 4 und 4), „Große Lücke“ (4 × 4, Bucht 2: 6 und 11), „Der einzelne Blocker“ (3 × 2, Bucht 223: 1 und 2).
@@ -62,7 +63,11 @@ Alle Zahlen sind Messungen an den festen Buchten 0 bis 99 je Einstellung (Python
 - **Nur 3 bis 5 Stapel und 2 bis 4 Lagen**; die Füllgradkurve nur für 4 Stapel. Platz und Füllgrad sind nur bei den genannten Einstellungen gemessen.
 - **Der Messbefund „Untergrenze trifft ⇒ Regel trifft“ ist kein Satz.** Ein Beweis liegt nicht vor, und in den Zufallsbuchten gibt es eine Ausnahme.
 - **Zahlen aus Zufallsbuchten:** Größenordnungen aus 100 festen Buchten je Zelle, keine Messung an einem echten Terminal oder Lager. Die Buchten hängen von der Zufallsfolge von Python (`random.shuffle`) ab; die CI prüft die Zahlen unter Linux.
-- **Die Untergrenze und die Zerlegung sind hier selbst hergeleitet;** ob sie in der Literatur unter einem Namen stehen, wurde nicht geprüft.
+- **Die Untergrenze ist nicht neu.** Die Zählung der blockierenden Container schreiben Galle u. a. Kim und Hong (2006) zu (siehe Literatur); die Zerlegung in Mehrfachhübe folgt direkt aus den Sätzen 1 und 2.
+
+## Literatur
+
+- Galle, Borjian Boroujeni, Manshadi, Barnhart, Jaillet, *The Stochastic Container Relocation Problem*, arXiv:1703.04769v2 (2017): Modell mit den Annahmen A1 bis A5 (A3: restricted), dort Container Relocation Problem genannt (in Titeln des Literaturverzeichnisses auch Block Relocation Problem), und in Abschnitt 2.2.1 die *blocking lower bound*, dort Kim und Hong (2006) zugeschrieben. Für Übersichten zu verwandten Stapelproblemen nennen sie unter anderem Lehnfeld und Knust, European Journal of Operational Research 239(2), 2014, S. 297–312.
 
 ## Verifikation
 
@@ -120,7 +125,7 @@ pip install -r requirements-dev.txt
 pytest tests/ -v
 ```
 
-125 Tests, rund drei Minuten.
+129 Tests, wenige Minuten.
 
 Gebaut mit Streamlit und Plotly.
 

@@ -8,7 +8,8 @@ import pytest
 import uum_algorithm as A
 import uum_constants as C
 import uum_evaluation as ev
-from uum_scenario import make_bay, max_height
+from test_oracle_untergrenze_umstauen import bfs_optimum
+from uum_scenario import make_bay, max_height, min_extra
 
 BANDS = ev.load_bands()
 
@@ -120,3 +121,71 @@ def test_the_hub_decomposition_per_blocker_in_the_optimal_sequences():
             shares.append(sum(1 for n in counts.values() if n >= 2) / lb)
             maxs.append(max(counts.values()))
         assert round(sum(pers) / 100, 2) == per and round(sum(shares)) == share2 and max(maxs) == maxm, (s, l)
+
+
+def test_three_stacks_four_layers_one_free_tier_has_unsolvable_bays():
+    """README, Lösbarkeit: in 27 der 100 festen Buchten gibt es keine zulässige Hubfolge (eigene Breitensuche über alle Buchtzustände)."""
+    unsolvable = 0
+    for sd in C.SAMPLE_SEEDS:
+        try:
+            bfs_optimum(make_bay(3, 4, sd), max_height(4, 1))
+        except AssertionError:
+            unsolvable += 1
+    assert unsolvable == 27
+
+
+def test_with_the_minimum_space_every_rule_empties_every_bay_and_only_one_setting_needs_it():
+    """README, Lösbarkeit: (Stapel - 1) * Platz >= Lagen - 1; unter den Reglerwerten verletzt das nur 3 Stapel, 4 Lagen, Platz 1."""
+    raised = []
+    for s in range(C.STACKS_MIN, C.STACKS_MAX + 1):
+        for l in range(C.LAYERS_MIN, C.LAYERS_MAX + 1):
+            for e in range(C.EXTRA_MIN, C.EXTRA_MAX + 1):
+                used = max(e, min_extra(s, l))
+                if used != e:
+                    raised.append((s, l, e, used))
+                for sd in C.SAMPLE_SEEDS:
+                    bay = make_bay(s, l, sd)
+                    for rule in A.RULES.values():
+                        assert A.run_rule(bay, max_height(l, used), rule, seed=sd).moves >= A.blocker_count(bay)
+    assert raised == [(3, 4, 1, 2)]
+
+
+def _spread_over_all_optimal_sequences(stacks, layers, seed):
+    """(Blocker, kleinste und größte Zahl mehrfach bewegter Container, größte Hubzahl eines Containers) über ALLE optimalen Folgen einer Bucht."""
+    height = max_height(layers, 2)
+    bay = make_bay(stacks, layers, seed)
+    budget, search = A._solve(bay, height)
+    memo = {}
+
+    def rest(state, counts, left):
+        if not any(state):
+            return 0, 0, 0
+        key = (tuple(sorted(state)), frozenset(counts.items()))
+        if key in memo:
+            return memo[key]
+        _, c, kids = search.children(state)
+        low, high, most = 10 ** 9, -1, 0
+        for _, nxt in kids:
+            if not search.feasible(nxt, left - 1):
+                continue
+            now = dict(counts)
+            now[c] = now.get(c, 0) + 1
+            add, own = int(now[c] == 2), now[c]
+            after, popped = A.autopop(nxt)
+            for p in popped:
+                now.pop(p, None)
+            a, z, m = rest(after, now, left - 1)
+            low, high, most = min(low, add + a), max(high, add + z), max(most, m, own)
+        memo[key] = low, high, most
+        return memo[key]
+
+    return (A.blocker_count(bay),) + rest(A.autopop(bay)[0], {}, budget)
+
+
+def test_share_of_repeatedly_moved_blockers_over_all_optimal_sequences():
+    """README, Zerlegung: Mittel der Anteile mehrfach bewegter Blocker, je Bucht die optimale Folge mit den wenigsten bzw. meisten solchen Blockern."""
+    expected = {(3, 3): (39.6, 40.9, 3), (4, 3): (29.1, 30.6, 3), (3, 4): (48.8, 52.1, 4), (4, 4): (38.0, 40.7, 3), (5, 4): (29.8, 31.4, 3)}
+    for (s, l), (low, high, most) in expected.items():
+        res = [_spread_over_all_optimal_sequences(s, l, sd) for sd in C.SAMPLE_SEEDS]
+        assert round(sum(r[1] / r[0] for r in res), 1) == low and round(sum(r[2] / r[0] for r in res), 1) == high, (s, l)
+        assert max(r[3] for r in res) == most, (s, l)

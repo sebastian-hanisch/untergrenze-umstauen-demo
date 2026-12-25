@@ -17,6 +17,12 @@ def max_height(layers: int, extra: int) -> int:
     return layers + extra
 
 
+def min_extra(stacks: int, layers: int) -> int:
+    """Kleinster Platz, bei dem sich jede volle Bucht leeren lässt. Galle u. a. (arXiv 1703.04769, Annahme A1): Das geht immer, wenn für N Container
+    N <= Stapel * H - (H - 1) gilt (H = Höchsthöhe). Mit N = Stapel * Lagen und H = Lagen + Platz heißt das (Stapel - 1) * Platz >= Lagen - 1."""
+    return max(1, -(-(layers - 1) // (stacks - 1)))
+
+
 def partial_bay(stacks: int, height: int, n: int, seed: int) -> tuple:
     """Teilgefüllte Zufallsbucht: `n` Container mit den Nummern 1 bis n, jeder auf einen zufällig gewählten Stapel mit freiem Platz.
     Die Stapel sind danach ungleich hoch (andere Familie als `make_bay`). Verlangt n <= (stacks - 1) * height: dann finden die

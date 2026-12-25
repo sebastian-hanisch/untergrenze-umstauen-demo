@@ -102,3 +102,14 @@ def test_sections_name_the_default_cell_numbers():
     assert "70 von 100 Buchten mit 2 Lagen und in 4 von 100 mit 4 Lagen" in bodies
     assert "Es blockiert nur ein Container, die Untergrenze ist 1, und das Optimum ist 2." in bodies
     assert any("1 Ausnahme in 900 Buchten" in c.value for c in at.caption)
+
+
+def test_three_stacks_four_layers_and_one_free_tier_does_not_crash_and_says_so():
+    """Bei 3 Stapeln, 4 Lagen und Platz 1 gibt es Buchten ohne zulässige Hubfolge; die App rechnet dort mit Platz 2 und sagt das (früher TypeError in rule_tight_fit)."""
+    at = _run()
+    at.sidebar.slider(key="stacks_slider").set_value(3)
+    at.sidebar.slider(key="layers_slider").set_value(4)
+    at.sidebar.slider(key="extra_slider").set_value(1)
+    _run(at)
+    assert any("Gerechnet wird mit Platz 2" in w.value for w in at.warning)
+    assert any("bei 3 Stapeln, 4 Lagen und Platz 2" in c.value for c in at.caption)
