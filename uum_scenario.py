@@ -2,6 +2,8 @@
 
 import random
 
+from uum_feasible import min_extra  # noqa: F401
+
 
 def make_bay(stacks: int, layers: int, seed: int) -> tuple:
     """Volle Bucht: `stacks` Stapel mit je `layers` Containern, die Abrufnummern 1 bis stacks * layers zufällig verteilt.
@@ -15,12 +17,6 @@ def make_bay(stacks: int, layers: int, seed: int) -> tuple:
 def max_height(layers: int, extra: int) -> int:
     """Höchsthöhe eines Stapels: die Anfangsfüllung plus `extra` Lagen Platz."""
     return layers + extra
-
-
-def min_extra(stacks: int, layers: int) -> int:
-    """Kleinster Platz, bei dem sich jede volle Bucht leeren lässt. Galle u. a. (arXiv 1703.04769, Annahme A1): Das geht immer, wenn für N Container
-    N <= Stapel * H - (H - 1) gilt (H = Höchsthöhe). Mit N = Stapel * Lagen und H = Lagen + Platz heißt das (Stapel - 1) * Platz >= Lagen - 1."""
-    return max(1, -(-(layers - 1) // (stacks - 1)))
 
 
 def partial_bay(stacks: int, height: int, n: int, seed: int) -> tuple:

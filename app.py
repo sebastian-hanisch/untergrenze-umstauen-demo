@@ -36,7 +36,7 @@ from uum_evaluation import (
     verdict_validity,
 )
 from uum_layout import dunkles_design, kopf_css
-from uum_scenario import min_extra
+from uum_feasible import min_extra
 from uum_presets import (
     bounds,
     init_session_state_defaults,

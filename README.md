@@ -92,6 +92,7 @@ Alle Zahlen sind Messungen an den festen Buchten 0 bis 99 je Einstellung (Python
 | `uum_algorithm.py` | Kern: Abruf, Untergrenze, Regeln, exakte Suche, optimale Folge, Zerlegung, unabhängiger Prüfer |
 | `uum_bands.json` | vorberechnete Kennzahlen der 100 festen Buchten je Zelle |
 | `uum_constants.py` | Regler-Grenzen, feste Annahmen, Farben, Sonderbuchten, Presets |
+| `uum_feasible.py` | kleinster Platz, bei dem sich jede volle Bucht leeren lässt |
 | `uum_evaluation.py` | Analyse einer Bucht, Stichprobe, Kennzahlen, Kurven, Verdikte (reine Funktionen) |
 | `uum_layout.py` | Fester Kopf (Stylesheet), Tabellen scrollen im eigenen Rahmen |
 | `uum_presets.py` | Permalink (Begrenzen), Presets (Schnellstart in der Seitenleiste, aktives Preset hervorgehoben), Zufalls-Seed-Button |
